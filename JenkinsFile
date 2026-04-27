@@ -1,0 +1,47 @@
+// Jenkinsfile
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                git 'https://github.com/saichandvemuri38/my-app.git.git'
+            }
+        }
+
+        stage('Install') {
+            steps {
+                sh 'npm ci'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                sh 'npm run test'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                sh 'npm run build -- --configuration=production'
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                sh 'aws s3 sync dist/ s3://my-bucket --delete'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Pipeline succeeded!'
+        }
+        failure {
+            mail to: 'team@company.com',
+                 subject: 'Build Failed',
+                 body: 'Check Jenkins logs'
+        }
+    }
+}
